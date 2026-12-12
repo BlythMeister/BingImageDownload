@@ -1,4 +1,6 @@
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats;
+using SixLabors.ImageSharp.Formats.Jpeg;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -162,7 +164,8 @@ namespace BingImageDownload
 
                 newImage = true;
                 consoleWriter.WriteLine(3, "Found New Image");
-                using (var srcImg = Image.Load(tempFilename))
+                using (var stream = File.OpenRead(tempFilename))
+                using (var srcImg = JpegDecoder.Instance.Decode(new DecoderOptions(), stream))
                 {
                     imagePropertyHandling.SetImageExifTags(copyright, headline, srcImg);
                     srcImg.Save(filePath);

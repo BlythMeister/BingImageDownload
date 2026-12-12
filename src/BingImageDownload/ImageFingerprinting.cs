@@ -1,4 +1,6 @@
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats;
+using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
 using System;
@@ -106,7 +108,8 @@ namespace BingImageDownload
             var rgb = new List<ImageFingerprint.RgbPixelData>();
             var fileName = Path.GetFileName(filePath);
 
-            using (var image = Image.Load<Rgb24>(histogramFile))
+            using (var stream = File.OpenRead(histogramFile))
+            using (var image = JpegDecoder.Instance.Decode<Rgb24>(new DecoderOptions(), stream))
             {
                 //Scale down from to 100 wide by required height to maintain aspect ratio - this will pixelate but enough to tell differences.
                 //This means less pixels to compare

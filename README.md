@@ -41,10 +41,12 @@ You can setup an automated scheduled task in windows to run the dotnet tool dail
 
 Setup you desktop background on the save folder & enjoy auto changing Bing images on your desktop!
 
+The fingerprint cache is rebuilt once after upgrading to the NetVips-based version.
+
 Licence
 =================
 
-This application is covered by the GPLv2 licence agreement.
+This application is covered by the GPLv3 licence agreement.
 
 Note
 =================
@@ -56,5 +58,7 @@ I am purely making use of the web endpoint they provide, and accessing the image
 3rd Party Components
 =================
 
-AForge Imaging: http://www.aforgenet.com/framework/
-(Used for Histogram creation for image duplicate checking)
+NetVips (MIT) and native libvips binaries (LGPLv3 or later) are used for image processing.
+The [native package](https://www.nuget.org/packages/NetVips.Native/8.18.8) includes prebuilt Windows, Linux and macOS binaries.
+Its source and build instructions are available at https://github.com/kleisauke/libvips-packaging.
+See the included third-party notices and LGPL licence for details.

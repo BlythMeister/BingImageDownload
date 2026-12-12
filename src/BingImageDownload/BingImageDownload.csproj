@@ -24,9 +24,10 @@ See https://github.com/BlythMeister/BingImageDownload for usages</Description>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <PackageReleaseNotes></PackageReleaseNotes>
     <PackageProjectUrl>https://bing-images.blyth.me.uk</PackageProjectUrl>
+    <NetVipsNativeVersion>8.18.8</NetVipsNativeVersion>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="..\..\LICENSE">
+    <None Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest">
       <Pack>True</Pack>
       <PackagePath></PackagePath>
     </None>
@@ -34,10 +35,15 @@ See https://github.com/BlythMeister/BingImageDownload for usages</Description>
       <Pack>True</Pack>
       <PackagePath></PackagePath>
     </None>
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\LGPL-3.txt" Link="LGPL-3.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(NuGetPackageRoot)netvips.native.win-x64/$(NetVipsNativeVersion)/THIRD-PARTY-NOTICES.md" Link="libvips-THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <InternalsVisibleTo Include="BingImageDownload.Tests" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="McMaster.Extensions.CommandLineUtils" Version="4.1.1" />
+    <PackageReference Include="NetVips" Version="3.2.0" />
+    <PackageReference Include="NetVips.Native" Version="$(NetVipsNativeVersion)" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
-    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.11" />
   </ItemGroup>
 </Project>

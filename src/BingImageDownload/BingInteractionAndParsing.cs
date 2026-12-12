@@ -1,6 +1,4 @@
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
-using SixLabors.ImageSharp.Formats.Jpeg;
+using NetVips;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -165,10 +163,10 @@ namespace BingImageDownload
                 newImage = true;
                 consoleWriter.WriteLine(3, "Found New Image");
                 using (var stream = File.OpenRead(tempFilename))
-                using (var srcImg = JpegDecoder.Instance.Decode(new DecoderOptions(), stream))
+                using (var srcImg = Image.JpegloadStream(stream))
+                using (var taggedImage = imagePropertyHandling.SetImageExifTags(copyright, headline, srcImg))
                 {
-                    imagePropertyHandling.SetImageExifTags(copyright, headline, srcImg);
-                    srcImg.Save(filePath);
+                    taggedImage.Jpegsave(filePath);
                 }
                 imageFingerprinting.AddFingerprint(filePath);
             }

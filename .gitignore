@@ -25,6 +25,7 @@ bld/
 
 # packages
 src/packages
+/src/BingImageDownload/nupkg/
 
 # Roslyn cache directories
 *.ide/

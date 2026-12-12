@@ -20,7 +20,8 @@ dotnet_csproj:
 build_script:
 - cmd: >-
     dotnet pack src\BingImageDownload.sln --configuration Release
-test: off
+test_script:
+- cmd: dotnet test src\BingImageDownload.Tests\BingImageDownload.Tests.csproj --configuration Release
 artifacts:
 - path: src\BingImageDownload\nupkg\BingImageDownload.$(appveyor_build_version).nupkg
   name: BingImageDownload.$(appveyor_build_version).nupkg

@@ -1,11 +1,12 @@
-﻿using NetVips;
+﻿using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Metadata.Profiles.Exif;
 using System;
 
 namespace BingImageDownload
 {
     internal class ImagePropertyHandling
     {
-        internal Image SetImageExifTags(string copyright, string headline, Image image)
+        internal void SetImageExifTags(string copyright, string headline, Image image)
         {
             var title = copyright;
             var author = string.Empty;
@@ -18,21 +19,12 @@ namespace BingImageDownload
                 author = endOfCopyright == -1 ? copyright.Substring(copySymbolPosition + 1).Trim() : copyright.Substring(copySymbolPosition + 1, endOfCopyright).Trim();
             }
 
-            return image.Mutate(mutable =>
-            {
-                if (title != null)
-                {
-                    mutable.Set(GValue.GStrType, "exif-ifd0-XPTitle", title);
-                }
+            image.Metadata.ExifProfile ??= new ExifProfile();
 
-                mutable.Set(GValue.GStrType, "exif-ifd0-XPAuthor", author);
-                if (headline != null)
-                {
-                    mutable.Set(GValue.GStrType, "exif-ifd0-XPComment", headline);
-                }
-
-                mutable.Set(GValue.GStrType, "exif-ifd0-XPKeywords", DateTime.Now.ToShortDateString());
-            });
+            image.Metadata.ExifProfile.SetValue(ExifTag.XPTitle, title);
+            image.Metadata.ExifProfile.SetValue(ExifTag.XPAuthor, author);
+            image.Metadata.ExifProfile.SetValue(ExifTag.XPComment, headline);
+            image.Metadata.ExifProfile.SetValue(ExifTag.XPKeywords, DateTime.Now.ToShortDateString());
         }
     }
 }

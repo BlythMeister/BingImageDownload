@@ -1,4 +1,8 @@
-using NetVips;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.PixelFormats;
+using SixLabors.ImageSharp.Processing;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -19,7 +23,7 @@ namespace BingImageDownload
             this.consoleWriter = consoleWriter;
             this.serializer = serializer;
             this.paths = paths;
-            fingerprintBinFile = Path.Combine(paths.AppData, "imageFingerprints.vips.bin");
+            fingerprintBinFile = Path.Combine(paths.AppData, "imageFingerprints.bin");
             imageFingerprints = serializer.Deserialize<List<ImageFingerprint>>(fingerprintBinFile);
 
             consoleWriter.WriteLine($"Have loaded {imageFingerprints.Count} previous fingerprints");
@@ -99,25 +103,34 @@ namespace BingImageDownload
 
         private ImageFingerprint GetImageFingerprint(string filePath)
         {
+            var histogramFile = Path.Combine(paths.HistogramPath, Guid.NewGuid() + ".jpg");
+            File.Copy(filePath, histogramFile);
             var rgb = new List<ImageFingerprint.RgbPixelData>();
             var fileName = Path.GetFileName(filePath);
 
-            using (var image = Image.Jpegload(filePath))
+            using (var stream = File.OpenRead(histogramFile))
+            using (var image = JpegDecoder.Instance.Decode<Rgb24>(new DecoderOptions(), stream))
             {
+                //Scale down from to 100 wide by required height to maintain aspect ratio - this will pixelate but enough to tell differences.
+                //This means less pixels to compare
+                //Also grayscale to make matching more accurate
                 var scaleWidth = 100;
-                var scale = (double)scaleWidth / image.Width;
-                using var resized = image.Resize(scale);
-                using var grayscale = resized.Colourspace(Enums.Interpretation.Bw);
-                var pixels = grayscale.WriteToMemory<byte>();
+                var scale = image.Width / scaleWidth;
+                var scaleHeight = image.Height / scale;
 
-                for (var x = 0; x < grayscale.Width; x++)
+                image.Mutate(x => x.Resize(scaleWidth, scaleHeight).Grayscale());
+
+                for (var x = 0; x < image.Width; x++)
                 {
-                    for (var y = 0; y < grayscale.Height; y++)
+                    for (var y = 0; y < image.Height; y++)
                     {
-                        rgb.Add(new ImageFingerprint.RgbPixelData(x, y, pixels[y * grayscale.Width + x] * 3));
+                        var pixel = image[x, y];
+                        rgb.Add(new ImageFingerprint.RgbPixelData(x, y, pixel.R + pixel.G + pixel.B));
                     }
                 }
             }
+
+            File.Delete(histogramFile);
 
             return new ImageFingerprint(fileName, rgb);
         }
